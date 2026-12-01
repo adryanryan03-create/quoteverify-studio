@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuoteVerify Studio — Consensus-Verified Quotations on GenLayer</title>
+<meta name="description" content="A live explorer for QuoteVerify, a GenLayer Intelligent Contract that checks whether a claimed quotation really appears verbatim on the page cited for it — settled by validator consensus on StudioNet.">
+<style>
+  :root {
+    --bg: #0b0e1a; --panel: #131830; --panel2: #171d3d; --line: #262e57;
+    --text: #eef1ff; --muted: #9aa5d1; --accent: #7c6cff; --accent2: #37d99a;
+    --warn: #ffb454; --bad: #ff6b81;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; line-height: 1.55; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1020px; margin: 0 auto; padding: 28px 18px 60px; }
+  header { text-align: center; padding: 30px 0 8px; }
+  header .logo { width: 84px; height: 84px; border-radius: 20px; margin: 0 auto 14px; display: block; }
+  header h1 { font-size: 2.1rem; letter-spacing: .3px; }
+  header h1 .grad { background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  header p.sub { color: var(--muted); max-width: 640px; margin: 10px auto 0; }
+  .badges { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+  .pill { border: 1px solid var(--line); background: var(--panel); color: var(--muted); border-radius: 999px; padding: 4px 12px; font-size: .82rem; }
+  .pill b { color: var(--accent2); font-weight: 600; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 26px 0 6px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; text-align: center; }
+  .stat .num { font-size: 1.7rem; font-weight: 700; color: #fff; }
+  .stat .lbl { color: var(--muted); font-size: .85rem; margin-top: 2px; }
+  section { margin-top: 34px; }
+  section h2 { font-size: 1.3rem; margin-bottom: 4px; }
+  section .desc { color: var(--muted); font-size: .95rem; max-width: 760px; }
+  .contract-line { font-size: .82rem; color: var(--muted); margin-top: 6px; word-break: break-all; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-top: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+  .card .quote { font-weight: 600; font-size: 1.05rem; margin-bottom: 8px; }
+  .card .excerpt { margin-top: 8px; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: .95rem; }
+  .card .excerpt .lbl { color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .4px; display: block; margin-bottom: 4px; }
+  .src { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: .88rem; }
+  .src .url { word-break: break-all; }
+  .tag { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: .75rem; font-weight: 700; letter-spacing: .3px; white-space: nowrap; }
+  .tag.ok { background: rgba(55,217,154,.15); color: var(--accent2); border: 1px solid rgba(55,217,154,.4); }
+  .tag.no { background: rgba(255,107,129,.12); color: var(--bad); border: 1px solid rgba(255,107,129,.4); }
+  .tag.big { font-size: .82rem; padding: 4px 14px; }
+  .card .meta { margin-top: 10px; color: var(--muted); font-size: .78rem; word-break: break-all; }
+  .empty, .loading, .error { color: var(--muted); border: 1px dashed var(--line); border-radius: 14px; padding: 18px; margin-top: 16px; text-align: center; }
+  .error { color: var(--bad); border-color: rgba(255,107,129,.4); }
+  .howto { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px; margin-top: 16px; }
+  .howto ol { margin: 10px 0 0 20px; color: var(--text); }
+  .howto li { margin: 6px 0; }
+  .howto code { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; font-size: .85em; word-break: break-all; }
+  .btnrow { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .btn { display: inline-block; background: var(--accent); color: #fff; border-radius: 10px; padding: 9px 16px; font-weight: 600; font-size: .92rem; border: none; cursor: pointer; }
+  .btn:hover { text-decoration: none; opacity: .92; }
+  .btn.ghost { background: transparent; border: 1px solid var(--line); color: var(--text); }
+  .toolbar { display: flex; justify-content: flex-end; margin-top: 18px; }
+  footer { margin-top: 46px; text-align: center; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img class="logo" src="logo.svg" alt="QuoteVerify Studio logo">
+    <h1>QuoteVerify <span class="grad">Studio</span></h1>
+    <p class="sub">A GenLayer Intelligent Contract that turns “this quote is on this page” into a consensus-verified
+      on-chain verdict. Every record below is stored on-chain only after independent validators rendered the cited
+      page and reproduced the exact same verdict and excerpt under the strict equivalence principle.</p>
+    <div class="badges">
+      <span class="pill">Network: <b>GenLayer StudioNet</b></span>
+      <span class="pill">Data: <b>live on-chain reads</b></span>
+      <span class="pill">Contract: <b>deployed &amp; seeded</b></span>
+    </div>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><div class="num" id="stat-total">…</div><div class="lbl">Quotations checked</div></div>
+    <div class="stat"><div class="num" id="stat-verified">…</div><div class="lbl">VERIFIED on the cited page</div></div>
+    <div class="stat"><div class="num" id="stat-notfound">…</div><div class="lbl">NOT_FOUND (honest negatives)</div></div>
+  </div>
+  <div class="toolbar"><button class="btn ghost" id="refresh">↻ Refresh on-chain data</button></div>
+
+  <section>
+    <h2>QuoteVerify — verbatim quotation checks</h2>
+    <p class="desc">Give the contract a quotation and the source URL cited for it. Validators render the page and check
+      whether the quote appears on it <i>verbatim</i>. A record is stored on-chain only when every validator reproduces
+      the same verdict and the same matching sentence. A paraphrase or a missing quote is stored as <b>NOT_FOUND</b>,
+      never as a match — and a page that renders differently between fetches fails consensus instead of being recorded.</p>
+    <p class="contract-line">Contract: <a href="https://explorer-studio.genlayer.com/address/0xae3b8C4B8874070Ee8072c762f71BDc0EdfBDca4" target="_blank" rel="noopener">0xae3b8C4B8874070Ee8072c762f71BDc0EdfBDca4</a> · method <code>verify_quote(url, quote)</code></p>
+    <div id="records"><div class="loading">Loading quotation records from StudioNet…</div></div>
+  </section>
+
+  <section>
+    <h2>Run it yourself</h2>
+    <div class="howto">
+      <p>Reads on this page are permissionless. Writes go through GenLayer Studio, where the contract is deployed:</p>
+      <ol>
+        <li>Open <a href="https://studio.genlayer.com/contracts" target="_blank" rel="noopener">GenLayer Studio</a> — it creates a funded StudioNet account for you.</li>
+        <li>Run <code>verify_quote</code> on QuoteVerify (<code>0xae3b…Dca4</code>) with a source URL and the exact quotation claimed to appear on it.</li>
+        <li>Wait for consensus: validators re-render the page and must reproduce the same verdict and excerpt exactly.</li>
+        <li>Refresh this page — your record appears here with its verdict: <b>VERIFIED</b> with the matching sentence copied from the page, or <b>NOT_FOUND</b>.</li>
+      </ol>
+      <div class="btnrow">
+        <a class="btn" href="https://studio.genlayer.com/contracts" target="_blank" rel="noopener">Open GenLayer Studio</a>
+        <a class="btn ghost" href="https://github.com/adryanryan03-create/quoteverify-genlayer" target="_blank" rel="noopener">QuoteVerify contract source</a>
+        <a class="btn ghost" href="https://github.com/adryanryan03-create/quoteverify-studio" target="_blank" rel="noopener">This app's source</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Built on <a href="https://genlayer.com" target="_blank" rel="noopener">GenLayer</a> — the intelligence layer for the agentic economy.
+    All data on this page is read live from the StudioNet contract; nothing is cached or simulated.
+  </footer>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "genlayer-js": "https://esm.sh/genlayer-js@2.0.0",
+  "genlayer-js/chains": "https://esm.sh/genlayer-js@2.0.0/chains"
+} }
+</script>
+<script type="module">
+import { createClient } from "genlayer-js";
+import { studionet } from "genlayer-js/chains";
+
+const QV = "0xae3b8C4B8874070Ee8072c762f71BDc0EdfBDca4";
+const client = createClient({ chain: studionet });
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const short = (a) => a && a.length > 18 ? a.slice(0, 10) + "…" + a.slice(-6) : (a || "");
+const num = (v) => { try { return Number(v); } catch { return 0; } };
+
+async function read(address, fn, args = []) {
+  return client.readContract({ address, functionName: fn, args });
+}
+
+function quoteCard(r, id) {
+  const verified = r.verdict === "VERIFIED";
+  const excerpt = verified && r.excerpt && r.excerpt !== "NOT_FOUND"
+    ? `<div class="excerpt"><span class="lbl">Matching sentence on the page</span>“${esc(r.excerpt)}”</div>` : "";
+  return `<div class="card">
+    <div class="quote">“${esc(r.quote)}”</div>
+    <div style="margin:6px 0 2px;">${verified ? '<span class="tag ok big">✓ VERIFIED VERBATIM</span>' : '<span class="tag no big">NOT_FOUND ON THE PAGE</span>'}</div>
+    ${excerpt}
+    <div class="src">Page subject: <b>${esc(r.page_subject)}</b></div>
+    <div class="src">Source: <a class="url" href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.url)}</a></div>
+    <div class="meta">Quote #${id} · submitted by ${esc(short(r.submitter))} · stored by validator consensus on StudioNet</div>
+  </div>`;
+}
+
+async function load() {
+  const el = document.getElementById("records");
+  try {
+    const count = num(await read(QV, "get_quote_count"));
+    document.getElementById("stat-total").textContent = count;
+    if (count === 0) {
+      document.getElementById("stat-verified").textContent = 0;
+      document.getElementById("stat-notfound").textContent = 0;
+      el.innerHTML = '<div class="empty">No quotation records stored yet — be the first to run <b>verify_quote</b> in GenLayer Studio.</div>';
+      return;
+    }
+    const records = [];
+    for (let i = count - 1; i >= 0; i--) records.push({ r: await read(QV, "get_quote", [String(i)]), id: i });
+    document.getElementById("stat-verified").textContent = records.filter(({ r }) => r.verdict === "VERIFIED").length;
+    document.getElementById("stat-notfound").textContent = records.filter(({ r }) => r.verdict !== "VERIFIED").length;
+    el.innerHTML = `<div class="cards">${records.map(({ r, id }) => quoteCard(r, id)).join("")}</div>`;
+  } catch (e) {
+    el.innerHTML = `<div class="error">Could not load QuoteVerify data from StudioNet (${esc(e.message || e)}). Try Refresh.</div>`;
+  }
+}
+
+document.getElementById("refresh").addEventListener("click", load);
+load();
+</script>
+</body>
+</html>
