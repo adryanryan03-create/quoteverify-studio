@@ -15,6 +15,31 @@ A live web app built on the QuoteVerify Intelligent Contract deployed on GenLaye
 
 Seeded records shown by the app: Neil Armstrong's "one small step" line on Wikiquote is **VERIFIED** with the exact sentence from the page, while the FDR "fear itself" line on a very long page is honestly **NOT_FOUND** because it sits beyond the contract's render window — the contract records the negative instead of guessing.
 
+## v2 — QuoteAttest (two-source attestations)
+
+The app now also reads a second contract, **QuoteAttest**, which
+answers the steward feedback on QuoteVerify v1: a quotation must
+appear verbatim on **two independent pages**, the contract proves
+it on-chain with a deterministic containment check (the normalized
+quotation must appear inside the normalized excerpt copied from each
+page), and a page that runs past the render window is recorded as
+**INCOMPLETE** — never as proof the quote is absent. An attestation
+that passes both sources opens a 48-hour challenge window; a
+challenge that fails stays in the public challenge log, and only an
+attestation that survives dispute can be finalized.
+
+- Contract: `0x31C8BBdFC75464a1E57197917FbfE6D79ABba400`
+- Explorer: https://explorer-studio.genlayer.com/address/0x31C8BBdFC75464a1E57197917FbfE6D79ABba400
+- Source: https://github.com/adryanryan03-create/quoteattest-genlayer
+
+Seeded attestations shown by the app: four honest **INCOMPLETE**
+records on long English Wikipedia/Wikiquote pages (the quoted lines
+sit beyond the 6,000-char render window), and one **ATTESTED /
+PENDING** record — "I have a dream" on Simple Wikipedia, with a
+**FAILED** challenge already in its public log. See
+[TESTING.md](https://github.com/adryanryan03-create/quoteattest-genlayer/blob/main/TESTING.md)
+for the transactions and read-back verification.
+
 ## How the app works
 
 `index.html` is a dependency-light static page. It uses the official `genlayer-js` client (loaded from a CDN) configured for StudioNet and calls the contract's read methods (`get_quote_count` / `get_quote`, with string ids) directly from the visitor's browser. There is no backend and no cached or simulated data.
